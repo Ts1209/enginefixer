@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { EquipmentProvider } from "@/lib/equipmentContext";
+import { ShoppingListProvider } from "@/lib/shoppingListContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +42,7 @@ function RootLayoutNav() {
         }}
       />
       <Stack.Screen name="equipment/[id]" options={{ headerShown: true }} />
+      <Stack.Screen name="shopping-list" options={{ headerShown: true }} />
     </Stack>
   );
 }
@@ -66,11 +68,13 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <EquipmentProvider>
-            <GestureHandlerRootView>
-              <KeyboardProvider>
-                <RootLayoutNav />
-              </KeyboardProvider>
-            </GestureHandlerRootView>
+            <ShoppingListProvider>
+              <GestureHandlerRootView>
+                <KeyboardProvider>
+                  <RootLayoutNav />
+                </KeyboardProvider>
+              </GestureHandlerRootView>
+            </ShoppingListProvider>
           </EquipmentProvider>
         </QueryClientProvider>
       </ErrorBoundary>

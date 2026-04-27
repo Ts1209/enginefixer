@@ -16,6 +16,7 @@ import { CategoryCard } from "@/components/CategoryCard";
 import { SectionHeader } from "@/components/SectionHeader";
 import { useColors } from "@/hooks/useColors";
 import { TOPICS } from "@/lib/data";
+import { useShoppingList } from "@/lib/shoppingListContext";
 
 const WEB_TOP_INSET = 67;
 const WEB_BOTTOM_INSET = 84;
@@ -25,6 +26,7 @@ export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const [query, setQuery] = useState("");
+  const { count: shoppingCount } = useShoppingList();
 
   const isWeb = Platform.OS === "web";
   const topPad = isWeb ? WEB_TOP_INSET : insets.top + 8;
@@ -55,9 +57,45 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={[styles.eyebrow, { color: colors.primary }]}>
-            SMALL ENGINE GUIDE
-          </Text>
+          <View style={styles.headerTopRow}>
+            <Text style={[styles.eyebrow, { color: colors.primary }]}>
+              SMALL ENGINE GUIDE
+            </Text>
+            <Pressable
+              onPress={() => router.push("/shopping-list")}
+              hitSlop={10}
+              style={[
+                styles.bagBtn,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Feather
+                name="shopping-bag"
+                size={18}
+                color={colors.foreground}
+              />
+              {shoppingCount > 0 ? (
+                <View
+                  style={[
+                    styles.bagBadge,
+                    { backgroundColor: colors.primary },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.bagBadgeText,
+                      { color: colors.primaryForeground },
+                    ]}
+                  >
+                    {shoppingCount > 99 ? "99+" : shoppingCount}
+                  </Text>
+                </View>
+              ) : null}
+            </Pressable>
+          </View>
           <Text style={[styles.title, { color: colors.foreground }]}>
             Fix it yourself.
           </Text>
@@ -217,6 +255,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingBottom: 16,
     gap: 6,
+  },
+  headerTopRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  bagBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bagBadge: {
+    position: "absolute",
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  bagBadgeText: {
+    fontSize: 10,
+    fontFamily: "Inter_700Bold",
   },
   eyebrow: {
     fontSize: 11,

@@ -13,7 +13,8 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
-import { getTopic } from "@/lib/data";
+import { getTopic, type PartItem } from "@/lib/data";
+import { useShoppingList } from "@/lib/shoppingListContext";
 
 export default function TopicDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -22,6 +23,7 @@ export default function TopicDetail() {
   const router = useRouter();
 
   const topic = getTopic(id || "");
+  const { add, removeByName, isInList } = useShoppingList();
 
   if (!topic) {
     return (
@@ -120,9 +122,52 @@ export default function TopicDetail() {
           ))}
         </Section>
 
-        <Section title="Parts & supplies" colors={colors}>
-          {topic.parts.map((t) => (
-            <BulletItem key={t} text={t} colors={colors} icon="package" />
+        <Section
+          title="Parts & supplies"
+          colors={colors}
+          headerRight={
+            <Pressable
+              onPress={() => {
+                if (Platform.OS !== "web") Haptics.selectionAsync();
+                topic.parts.forEach((p) => {
+                  if (!isInList(p.name, topic.id)) {
+                    add({
+                      name: p.name,
+                      detail: p.detail,
+                      options: p.options,
+                      topicId: topic.id,
+                      topicTitle: topic.title,
+                    });
+                  }
+                });
+              }}
+              hitSlop={6}
+              style={styles.addAllBtn}
+            >
+              <Feather name="shopping-bag" size={13} color={colors.primary} />
+              <Text style={[styles.addAllText, { color: colors.primary }]}>
+                Add all
+              </Text>
+            </Pressable>
+          }
+        >
+          {topic.parts.map((p) => (
+            <PartCard
+              key={p.name}
+              part={p}
+              colors={colors}
+              inList={isInList(p.name, topic.id)}
+              onAdd={() =>
+                add({
+                  name: p.name,
+                  detail: p.detail,
+                  options: p.options,
+                  topicId: topic.id,
+                  topicTitle: topic.title,
+                })
+              }
+              onRemove={() => removeByName(p.name, topic.id)}
+            />
           ))}
         </Section>
 
@@ -255,22 +300,108 @@ function Section({
   title,
   children,
   colors,
+  headerRight,
 }: {
   title: string;
   children: React.ReactNode;
   colors: ReturnType<typeof useColors>;
+  headerRight?: React.ReactNode;
 }) {
   return (
     <View style={styles.section}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          { color: colors.foreground },
-        ]}
-      >
-        {title}
-      </Text>
+      <View style={styles.sectionHeader}>
+        <Text
+          style={[
+            styles.sectionTitle,
+            { color: colors.foreground },
+          ]}
+        >
+          {title}
+        </Text>
+        {headerRight}
+      </View>
       <View style={styles.sectionBody}>{children}</View>
+    </View>
+  );
+}
+
+function PartCard({
+  part,
+  colors,
+  inList,
+  onAdd,
+  onRemove,
+}: {
+  part: PartItem;
+  colors: ReturnType<typeof useColors>;
+  inList: boolean;
+  onAdd: () => void;
+  onRemove: () => void;
+}) {
+  return (
+    <View
+      style={[
+        styles.partCard,
+        { backgroundColor: colors.card, borderColor: colors.border },
+      ]}
+    >
+      <View style={styles.partHead}>
+        <Feather name="package" size={14} color={colors.primary} />
+        <Text
+          style={[styles.partName, { color: colors.foreground }]}
+          numberOfLines={2}
+        >
+          {part.name}
+        </Text>
+        <Pressable
+          onPress={() => {
+            if (Platform.OS !== "web") Haptics.selectionAsync();
+            if (inList) onRemove();
+            else onAdd();
+          }}
+          hitSlop={8}
+          style={[
+            styles.partAddBtn,
+            {
+              backgroundColor: inList ? colors.primary : "transparent",
+              borderColor: inList ? colors.primary : colors.border,
+            },
+          ]}
+        >
+          <Feather
+            name={inList ? "check" : "plus"}
+            size={14}
+            color={inList ? colors.primaryForeground : colors.foreground}
+          />
+        </Pressable>
+      </View>
+      {part.detail ? (
+        <Text style={[styles.partDetail, { color: colors.mutedForeground }]}>
+          {part.detail}
+        </Text>
+      ) : null}
+      {part.options && part.options.length > 0 ? (
+        <View style={styles.partChips}>
+          {part.options.map((o) => (
+            <View
+              key={o}
+              style={[
+                styles.partChip,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Text
+                style={[styles.partChipText, { color: colors.foreground }]}
+              >
+                {o}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -357,15 +488,80 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginTop: 22,
   },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 10,
+    paddingHorizontal: 4,
+  },
   sectionTitle: {
     fontSize: 18,
     fontFamily: "Inter_700Bold",
     letterSpacing: -0.2,
-    marginLeft: 4,
-    marginBottom: 10,
+  },
+  addAllBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  addAllText: {
+    fontSize: 12,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.3,
+    textTransform: "uppercase",
   },
   sectionBody: {
     gap: 8,
+  },
+  partCard: {
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 8,
+  },
+  partHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  partName: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    lineHeight: 19,
+  },
+  partAddBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  partDetail: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 17,
+    paddingLeft: 24,
+  },
+  partChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+    paddingLeft: 24,
+  },
+  partChip: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  partChipText: {
+    fontSize: 11,
+    fontFamily: "Inter_500Medium",
   },
   bullet: {
     flexDirection: "row",

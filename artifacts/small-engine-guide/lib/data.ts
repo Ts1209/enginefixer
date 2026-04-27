@@ -1,5 +1,11 @@
 export type Difficulty = "easy" | "moderate" | "advanced";
 
+export interface PartItem {
+  name: string;
+  detail?: string;
+  options?: string[];
+}
+
 export interface MaintenanceTopic {
   id: string;
   title: string;
@@ -9,7 +15,7 @@ export interface MaintenanceTopic {
   timeMinutes: number;
   intervalHours: number;
   tools: string[];
-  parts: string[];
+  parts: PartItem[];
   steps: string[];
   tips: string[];
 }
@@ -80,7 +86,22 @@ export const TOPICS: MaintenanceTopic[] = [
       "Wire feeler gauge",
       "Clean shop rag",
     ],
-    parts: ["Replacement spark plug", "Anti-seize compound (optional)"],
+    parts: [
+      {
+        name: "Spark plug (4-stroke)",
+        detail: "Most mowers, generators, snow blowers, pressure washers",
+        options: ["NGK BPR6ES", "Champion RJ19LM", "Bosch WSR6F", "Autolite 3924"],
+      },
+      {
+        name: "Spark plug (2-stroke)",
+        detail: "Trimmers, blowers, chainsaws",
+        options: ["NGK BPMR7A", "Champion RCJ7Y", "NGK BMR6A"],
+      },
+      {
+        name: "Anti-seize compound",
+        detail: "Pea-sized dab on threads — optional but helps next time out",
+      },
+    ],
     steps: [
       "Let the engine cool completely. A hot plug strips threads in aluminum heads.",
       "Pull the spark plug boot straight off — do not yank the wire.",
@@ -114,7 +135,23 @@ export const TOPICS: MaintenanceTopic[] = [
       "Shop rags",
       "Dipstick or oil fill cap",
     ],
-    parts: ["Fresh engine oil (typically SAE 30 or 10W-30)", "Crush washer if equipped"],
+    parts: [
+      {
+        name: "4-stroke engine oil",
+        detail: "16–22 oz capacity for most small engines",
+        options: [
+          "SAE 30 (warm-weather use)",
+          "10W-30 (cold or year-round)",
+          "Briggs 100005 SAE 30",
+          "Honda HP4M 10W-30",
+          "Kohler PRO 10W-30",
+        ],
+      },
+      {
+        name: "Crush washer",
+        detail: "Replace if your drain plug uses one (Honda, some Kohler)",
+      },
+    ],
     steps: [
       "Run the engine for 2–3 minutes so the oil flows easily, then shut off.",
       "Disconnect the spark plug wire as a safety step.",
@@ -142,7 +179,26 @@ export const TOPICS: MaintenanceTopic[] = [
     timeMinutes: 10,
     intervalHours: 25,
     tools: ["Screwdriver", "Mild dish soap", "Bucket", "Clean rags"],
-    parts: ["Replacement filter (paper or foam)", "Foam filter oil if applicable"],
+    parts: [
+      {
+        name: "Paper air filter element",
+        detail: "Match by engine model number stamped on the shroud",
+        options: [
+          "Briggs 491588S (Intek)",
+          "Briggs 593260",
+          "Honda 17211-ZL8-023 (GCV160)",
+          "Kohler 14 083 01-S",
+        ],
+      },
+      {
+        name: "Foam pre-cleaner wrap",
+        detail: "Wraps the paper element on dirty-job engines",
+      },
+      {
+        name: "Foam filter oil",
+        detail: "K&N or any generic foam-element oil",
+      },
+    ],
     steps: [
       "Locate the air filter cover — usually a black plastic shroud held by a knob, clip, or single screw.",
       "Note the orientation of the filter as you remove it.",
@@ -172,7 +228,26 @@ export const TOPICS: MaintenanceTopic[] = [
       "Pinch-off pliers (or clamp)",
       "Flashlight",
     ],
-    parts: ["In-line fuel filter", "Fresh fuel", "Fuel stabilizer"],
+    parts: [
+      {
+        name: "In-line fuel filter",
+        detail: "Most small engines use 1/4\" hose",
+        options: ["WIX 33002", "NAPA 3032", "Briggs 691035", "Stens 120-436"],
+      },
+      {
+        name: "Tygon-style fuel line",
+        detail: "1/4\" ID for most engines, 3mm or 4mm for trimmers",
+      },
+      {
+        name: "Fresh fuel",
+        detail: "Ethanol-free preferred",
+        options: ["TruFuel 4-Cycle", "Stihl MotoMix (2-stroke)", "Husqvarna XP+ (2-stroke)"],
+      },
+      {
+        name: "Fuel stabilizer",
+        options: ["STA-BIL Storage", "Sea Foam SF-16", "STA-BIL 360 Marine"],
+      },
+    ],
     steps: [
       "Work outdoors — gasoline vapors are flammable and toxic.",
       "Pinch off the fuel line near the tank with a pinch-off tool or strong clamp.",
@@ -205,7 +280,18 @@ export const TOPICS: MaintenanceTopic[] = [
       "Compressed air (low pressure)",
       "Camera (phone) to document layout",
     ],
-    parts: ["Carburetor rebuild kit (gaskets, needle, float)", "Fresh fuel"],
+    parts: [
+      {
+        name: "Carburetor rebuild kit",
+        detail: "Match to engine model (gaskets, needle, float)",
+        options: ["Briggs 796184", "Briggs 696981", "Honda 16100-Z0L-862 (GX160)", "Kohler 24 757 03-S"],
+      },
+      {
+        name: "Aerosol carb cleaner",
+        options: ["Berryman B-12 Chemtool", "Gumout Carb & Choke", "CRC Carb Cleaner"],
+      },
+      { name: "Fresh fuel" },
+    ],
     steps: [
       "Photograph the carburetor from multiple angles BEFORE removing anything. Linkages are easy to misroute.",
       "Shut the fuel valve, disconnect the fuel line, throttle, and choke linkages.",
@@ -236,7 +322,17 @@ export const TOPICS: MaintenanceTopic[] = [
       "Lighter or matches (to seal rope ends)",
       "Safety glasses",
     ],
-    parts: ["Replacement starter rope of correct diameter (3.5mm, 4mm, etc.)"],
+    parts: [
+      {
+        name: "Starter rope",
+        detail: "Match diameter to OEM (3.5mm, 4mm, or 5mm)",
+        options: [
+          "3.5mm pre-cut Honda HRR / GCV",
+          "4mm bulk roll for B&S, Kohler",
+          "5mm for larger engines",
+        ],
+      },
+    ],
     steps: [
       "Unscrew the recoil starter assembly from the engine and lay on a workbench.",
       "If the old rope is intact, pull it fully out, then clamp the pulley with locking pliers to hold tension.",
@@ -268,7 +364,20 @@ export const TOPICS: MaintenanceTopic[] = [
       "Baking soda + water",
       "Battery tender / float charger",
     ],
-    parts: ["Distilled water (flooded batteries only)", "Anti-corrosion spray"],
+    parts: [
+      {
+        name: "Distilled water",
+        detail: "Flooded lead-acid only — never use tap water",
+      },
+      {
+        name: "Anti-corrosion terminal spray",
+        options: [
+          "CRC Battery Terminal Protector",
+          "NOCO NCP2 Battery Terminal Cleaner",
+          "Permatex 80370 Dielectric grease",
+        ],
+      },
+    ],
     steps: [
       "With the engine off, set a multimeter to DC volts and check across the battery posts.",
       "12.6V or higher = healthy. 12.2V = ~50% charge. Below 12.0V = needs charging or replacement.",
@@ -294,7 +403,21 @@ export const TOPICS: MaintenanceTopic[] = [
     timeMinutes: 30,
     intervalHours: 0,
     tools: ["Funnel", "Drain pan", "Clean rags"],
-    parts: ["Fuel stabilizer", "Fresh oil", "Fogging oil (optional)"],
+    parts: [
+      {
+        name: "Fuel stabilizer",
+        options: ["STA-BIL Storage", "STA-BIL 360 Marine", "Sea Foam SF-16"],
+      },
+      {
+        name: "Fresh engine oil",
+        detail: "End-of-season change before storage",
+      },
+      {
+        name: "Fogging oil",
+        detail: "Optional — for long-term (3+ months) storage",
+        options: ["STA-BIL Fogging Oil", "Marvel Mystery Oil"],
+      },
+    ],
     steps: [
       "Decide: stabilize OR drain. Both work; never leave untreated gas.",
       "STABILIZE: add fuel stabilizer at the bottle's dose, then run the engine 5 minutes so treated fuel reaches the carb.",
