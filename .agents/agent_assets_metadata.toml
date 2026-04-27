@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "0YBJ4x-yxNF37JKuYXui2"
+uri = "file://artifacts/small-engine-guide/assets/images/icon.png"
+type = "image"
+title = "generated_image"

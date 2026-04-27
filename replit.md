@@ -24,4 +24,9 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
+## Artifacts
+
+- **Small Engine Guide** (`artifacts/small-engine-guide`): Frontend-only Expo mobile app. Reference guide for basic small engine maintenance/repairs across all brands. AsyncStorage persistence (key `@seg/equipment-v1`). 4 tabs: Topics, Troubleshoot, Log, Specs. No backend.
+  - Note: dev script sets `NODE_OPTIONS=--dns-result-order=ipv4first` so Metro binds IPv4 (workflow port detector requires it).
+
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
